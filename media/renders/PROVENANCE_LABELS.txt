@@ -1,0 +1,32 @@
+MS-60 Qurm — Complete 30-Image Pack (v2 Waterline Corrected) & Required Provenance Labels
+==================================================================================================
+01_Studio/S1_dark_studio_hero.jpg  |  Label: AI-generated product visualisation
+01_Studio/S2_pure_side_profile_white.jpg  |  Label: AI-generated product visualisation
+01_Studio/S3_plan_view_above.jpg  |  Label: AI-generated product visualisation
+01_Studio/S4_bow_sensor_hood_macro.jpg  |  Label: AI-generated product visualisation
+01_Studio/S5_latch_and_rub_strake_macro.jpg  |  Label: AI-generated product visualisation
+01_Studio/S6_stern_water_jet_nozzles.jpg  |  Label: AI-generated product visualisation
+01_Studio/S7_underside_service_cradle.jpg  |  Label: AI-generated product visualisation
+01_Studio/S8_lid_lifted_dry_bay.jpg  |  Label: AI-generated product visualisation
+02_Marawah_Creeks/E1_creek_hero_water_level.jpg  |  Label: Concept visualisation
+02_Marawah_Creeks/E2_dawn_approach_head_on.jpg  |  Label: Concept visualisation
+02_Marawah_Creeks/E3_straight_down_aerial_creek.jpg  |  Label: Concept visualisation
+02_Marawah_Creeks/E4_split_level_half_underwater.jpg  |  Label: Concept visualisation
+02_Marawah_Creeks/E5_low_tide_sentry_heron.jpg  |  Label: Concept visualisation
+02_Marawah_Creeks/E6_midday_heat_salt_flats.jpg  |  Label: Concept visualisation
+02_Marawah_Creeks/E7_blue_hour_tidal_choke_point.jpg  |  Label: Concept visualisation
+02_Marawah_Creeks/E8_through_roots_telephoto.jpg  |  Label: Concept visualisation
+02_Marawah_Creeks/E9_wide_establishing_reserve.jpg  |  Label: Concept visualisation
+03_People_Operations/H1_one_person_launch_jetty.jpg  |  Label: Illustrative operational scenario
+03_People_Operations/H2_kayak_recovery.jpg  |  Label: Illustrative operational scenario
+03_People_Operations/H3_field_service_jetty.jpg  |  Label: Illustrative operational scenario
+03_People_Operations/H4_workshop_bench.jpg  |  Label: Concept visualisation (no prototype exists yet)
+03_People_Operations/H5_operations_desk.jpg  |  Label: Illustrative scenario
+04_Fleet_Future/F1_fleet_at_dusk_aerial.jpg  |  Label: Concept visualisation of a proposed fleet
+04_Fleet_Future/F2_two_boats_checking_sheen.jpg  |  Label: Hypothetical scenario, AI-generated; not a real incident or test
+04_Fleet_Future/F3_future_plugin_sensor_module.jpg  |  Label: Future concept (Rev E), not designed
+04_Fleet_Future/F4_boat_and_gateway_buoy.jpg  |  Label: Concept visualisation; the gateway buoy has not been designed
+05_Environment_Plates/B1_pneumatophores_low_tide.jpg  |  Label: AI-generated illustrative image
+05_Environment_Plates/B2_aerial_texture_creeks_canopy.jpg  |  Label: AI-generated illustrative image
+05_Environment_Plates/B3_oil_sheen_vs_algae_plate.jpg  |  Label: AI-generated illustration; not a field observation
+05_Environment_Plates/B4_dark_water_surface_slides.jpg  |  Label: AI-generated background image

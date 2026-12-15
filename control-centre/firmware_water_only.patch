@@ -1,0 +1,178 @@
+diff -ru /tmp/fw_before/src/core/boat.cpp ms60-firmware/src/core/boat.cpp
+--- /tmp/fw_before/src/core/boat.cpp	2026-12-14 21:07:38.527116264 +0000
++++ ms60-firmware/src/core/boat.cpp	2026-12-14 21:09:09.696356000 +0000
+@@ -74,6 +74,7 @@
+     b_->log("[%lu] mode %s -> %s (%s)", (unsigned long)b_->millis(), modeName(mode_), modeName(m), why);
+     mode_ = m;
+     headingCtl_.reset();
++    if (m == BoatMode::Returning || m == BoatMode::Rendezvous) retPlanned_ = false;
+ }
+ 
+ uint32_t Boat::utcNow() const {
+@@ -218,11 +219,12 @@
+             int p = nearestPark(shelter ? WP_SHELTER : 0);
+             if (p < 0) p = nearestPark(0);
+             if (p < 0) { setMode(BoatMode::Parked, "no park point"); break; }
+-            if (runGoTo(nav_.waypointLocal(routes_[active_].park[p]), cfg::CRUISE_SPEED_MS, 2.0f, &hdg, &spd))
++            if (runReturn(p, &hdg, &spd))
+                 setMode(mode_ == BoatMode::Rendezvous ? BoatMode::Hold : BoatMode::Parked, "at park point");
+             break;
+         }
+         case BoatMode::GoTo:
++            if (runVias(&hdg, &spd)) break;
+             if (runGoTo(goToTarget_, cfg::CRUISE_SPEED_MS, 1.5f, &hdg, &spd)) startVerify(now, BoatMode::Patrol);
+             break;
+         case BoatMode::Parked:
+@@ -457,6 +459,7 @@
+ // ------------------------------------------------------------------ patrol
+ void Boat::runPatrol(uint32_t now, float* hdg, float* spd) {
+     if (!nav_.route() || !nav_.route()->hdr.count) { setMode(BoatMode::Parked, "no route"); return; }
++    if (runBacktrack(hdg, spd)) return;  // back to the sector the way we came
+     if (loiterUntil_ && int32_t(now - loiterUntil_) < 0) { *spd = 0; return; }
+     loiterUntil_ = 0;
+     Guidance g = nav_.follow(now);
+@@ -479,6 +482,63 @@
+     return g.arrived;
+ }
+ 
++// ------------------------------------------------------------------ water-only transits
++bool Boat::runVias(float* hdg, float* spd) {
++    if (viaI_ >= viaN_) return false;
++    if (runGoTo(via_[viaI_], cfg::CRUISE_SPEED_MS, 2.0f, hdg, spd)) viaI_++;
++    return true;
++}
++
++bool Boat::runBacktrack(float* hdg, float* spd) {
++    if (backI_ < 0) return false;
++    if (backI_ >= viaN_) backI_ = int8_t(viaN_) - 1;
++    if (backI_ < 0) { viaN_ = viaI_ = 0; return false; }
++    if (runGoTo(via_[backI_], cfg::CRUISE_SPEED_MS, 2.0f, hdg, spd)) {
++        backI_--;
++        if (backI_ < 0) {
++            viaN_ = viaI_ = 0;
++            nav_.joinNearest(nav_.position());  // rejoin the route at the nearest leg, from water we know
++        }
++    }
++    return true;
++}
++
++bool Boat::runReturn(int park, float* hdg, float* spd) {
++    const Route& r = routes_[active_];
++    Vec2 parkPos = nav_.waypointLocal(r.park[park]);
++    if (runBacktrack(hdg, spd)) return false;
++    if (!retPlanned_) {
++        retPlanned_ = true;
++        retWp_ = retGoal_ = -1;
++        int n = r.hdr.count;
++        if (n >= 2 && nav_.route() == &r) {
++            float bd = 1e9f;
++            for (int i = 0; i < n; i++) {
++                float d = norm(nav_.waypointLocal(r.wp[i]) - parkPos);
++                if (d < bd) { bd = d; retGoal_ = int16_t(i); }
++            }
++            int idx = nav_.index() % n;
++            int prev = (idx + n - 1) % n;
++            if (r.hdr.loop) {
++                int fwd = (retGoal_ - idx + n) % n, bwd = (prev - retGoal_ + n) % n;
++                if (fwd <= bwd) { retWp_ = int16_t(idx); retStep_ = 1; }
++                else { retWp_ = int16_t(prev); retStep_ = -1; }
++            } else if (retGoal_ >= idx) { retWp_ = int16_t(idx); retStep_ = 1; }
++            else { retWp_ = int16_t(idx > 0 ? idx - 1 : 0); retStep_ = -1; }
++        }
++    }
++    if (retWp_ >= 0) {
++        // Route points are only guides home: a wide arrival radius keeps a limping
++        // boat (one thruster, FW-14) from circling them.
++        if (runGoTo(nav_.waypointLocal(r.wp[retWp_]), cfg::CRUISE_SPEED_MS, 5.0f, hdg, spd)) {
++            if (retWp_ == retGoal_) retWp_ = -1;
++            else retWp_ = int16_t((retWp_ + retStep_ + r.hdr.count) % r.hdr.count);
++        }
++        return false;
++    }
++    return runGoTo(parkPos, cfg::CRUISE_SPEED_MS, 2.0f, hdg, spd);
++}
++
+ // ------------------------------------------------------------------ verify
+ void Boat::startVerify(uint32_t now, BoatMode resumeTo) {
+     resumeMode_ = resumeTo;
+@@ -556,6 +616,7 @@
+                 fillPos(&c.lat_e7, &c.lon_e7);
+                 mesh_.send(cfg::GATEWAY_ADDR, MsgType::Confirm, &c, sizeof c, Mesh::PRIO_ALERT);
+                 goToVerify_ = false;
++                backI_ = int8_t(viaN_) - 1;  // retrace the via points to get home over water
+             }
+             setMode(resumeMode_, verHits_ ? "verify done, slick mapped" : "verify done, nothing seen");
+             return;
+@@ -846,6 +907,13 @@
+         case Cmd::SetPatrolBudget:
+             energy_.setOverride(c.param);
+             break;
++        case Cmd::Via: {
++            uint8_t i = uint8_t(c.param & 0xFF);
++            if (i == 0) { viaN_ = viaI_ = 0; backI_ = -1; }
++            ok = frame_.hasOrigin() && i == viaN_ && viaN_ < MAX_VIA;
++            if (ok) { via_[viaN_++] = frame_.toLocal(fromE7(c.lat_e7), fromE7(c.lon_e7)); viaI_ = 0; }
++            break;
++        }
+         default:
+             ok = false;
+     }
+diff -ru /tmp/fw_before/src/core/boat.h ms60-firmware/src/core/boat.h
+--- /tmp/fw_before/src/core/boat.h	2026-12-14 21:07:38.527785480 +0000
++++ ms60-firmware/src/core/boat.h	2026-12-14 21:08:07.546037000 +0000
+@@ -51,6 +51,9 @@
+     void runAvoid(uint32_t now, float dt);
+     void runStuck(uint32_t now, float dt);
+     bool runGoTo(Vec2 target, float speed, float radius, float* hdg, float* spd);
++    bool runVias(float* hdg, float* spd);        // control-centre via points, in order
++    bool runBacktrack(float* hdg, float* spd);   // the same via points in reverse, after a GoTo
++    bool runReturn(int park, float* hdg, float* spd);
+     void startAvoid(uint32_t now, const char* why);
+     void startVerify(uint32_t now, BoatMode resumeTo);
+     bool safetyCaps(uint32_t now, float hdgWant, float* spd);
+@@ -149,6 +152,19 @@
+     Vec2 goToTarget_;
+     uint16_t confirmNode_ = 0, confirmAlert_ = 0;
+ 
++    // Water-only transits. The boat has no map, so it never crosses open
++    // ground on purpose: a GoTo follows the via points the control centre
++    // planned over water (Cmd::Via), then retraces them; a return to the park
++    // point walks back along the active route (known water) to the waypoint
++    // nearest the park point before the last straight leg.
++    static constexpr uint8_t MAX_VIA = 16;
++    Vec2 via_[MAX_VIA];
++    uint8_t viaN_ = 0, viaI_ = 0;
++    int8_t backI_ = -1;
++    int16_t retWp_ = -1, retGoal_ = -1;
++    int8_t retStep_ = 1;
++    bool retPlanned_ = false;
++
+     // flooding
+     uint8_t sosSent_ = 0;
+     uint32_t lastSosMs_ = 0;
+diff -ru /tmp/fw_before/src/core/protocol.h ms60-firmware/src/core/protocol.h
+--- /tmp/fw_before/src/core/protocol.h	2026-12-14 21:07:39.968295498 +0000
++++ ms60-firmware/src/core/protocol.h	2026-12-14 21:08:07.540627000 +0000
+@@ -76,6 +76,7 @@
+     PurgeThrusters = 8,
+     SetPatrolBudget = 9,// param = minutes per day override (0 = automatic)
+     Reboot = 10,
++    Via = 11,           // water via-point for the next GoTo / return: param = index (0 clears the list)
+ };
+ 
+ enum class EventCode : uint8_t {
+--- /tmp/fw_before/docs/PROTOCOL.md	2026-12-14 21:07:37.264295337 +0000
++++ ms60-firmware/docs/PROTOCOL.md	2026-12-14 21:09:32.004429223 +0000
+@@ -80,6 +80,12 @@
+ | 8 | PurgeThrusters | re-enable thrusters and retry |
+ | 9 | SetPatrolBudget | `param` = patrol minutes per day (0 = automatic, FW-18) |
+ | 10 | Reboot | reserved |
++| 11 | Via | a water via point for the next GoToVerify: `param` = index, 0 clears the list and starts a new one (max 16, in order). The boat follows them, then goes to the target; after verifying it retraces them. The control centre plans them over water so a boat never cuts across land or mangrove |
++
++Returning to the park point (end of the tide window, low battery,
++ReturnToPark, clogged thruster) walks back along the active route, which is
++known water, to the waypoint nearest the park point, then makes the last
++short leg to the park point.
+ 
+ ## Route update sequence
+ 

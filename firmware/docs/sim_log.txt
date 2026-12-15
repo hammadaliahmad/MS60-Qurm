@@ -1,0 +1,150 @@
+   0.0 min  boat 1  MS-60 node 1 up, route v0 (0 wp), 0 queued alerts
+   0.0 min  boat 1  [0] mode BOOT -> PARKED (boot)
+   0.0 min  boat 2  MS-60 node 2 up, route v0 (0 wp), 0 queued alerts
+   0.0 min  boat 2  [0] mode BOOT -> PARKED (boot)
+   0.1 min  CONTROL upload route v1 (4 waypoints, 1 park points) to boat 1
+   0.1 min  CONTROL upload route v1 (4 waypoints, 1 park points) to boat 2
+   0.1 min  boat 1  [3207] route v1 upload started (4 wp)
+   0.1 min  boat 1  [4265] route v1 stored, activating now
+   0.1 min  boat 1  [4265] event 12 (1)
+   0.1 min  boat 2  [4316] route v1 upload started (4 wp)
+   0.1 min  CONTROL boat 1 running route v1
+   0.1 min  CONTROL event from boat 1: ROUTE_ACTIVATED (1)
+   0.1 min  boat 1  [5000] mode PARKED -> PATROL (patrol window open)
+   0.1 min  boat 2  [5383] route v1 stored, activating now
+   0.1 min  boat 2  [5383] event 12 (1)
+   0.1 min  CONTROL status boat 2 via 0 hop(s): PARKED, soc 85%, route v0 wp 0, faults 0x0000, 0 alerts queued
+   0.1 min  CONTROL status boat 1 via 0 hop(s): PATROL, soc 85%, route v1 wp 0, faults 0x0000, 0 alerts queued
+   0.1 min  CONTROL boat 2 running route v1
+   0.1 min  CONTROL event from boat 2: ROUTE_ACTIVATED (1)
+   0.1 min  boat 2  [6000] mode PARKED -> PATROL (patrol window open)
+   2.3 min  boat 1  [138100] mode PATROL -> AVOID (sonar hazard at 1.52 m)
+   2.3 min  boat 1    stop: 0.48 m from 0.40 m/s, depth 0.60 m
+   2.4 min  boat 2  [144000] ALERT #1 ALGAE_BLOOM conf 70% at (31.5, 0.2)
+   2.4 min  CONTROL ALERT from boat 2 #1: ALGAE_BLOOM 70% at 24.29000,53.30219 (local 222.0,-0.4) ratio 1.21 edge 0 m confirmed_by 0
+   2.4 min  boat 1    stop: 0.00 m from -0.03 m/s, depth 0.60 m
+   2.4 min  boat 2  [145491] alert #1 acknowledged
+   2.7 min  boat 1    stop: 0.03 m from 0.07 m/s, depth 0.60 m
+   2.8 min  boat 1    stop: 0.00 m from -0.03 m/s, depth 0.60 m
+   3.2 min  boat 1  [191260] mode AVOID -> PATROL (detour done)
+   5.1 min  CONTROL status boat 1 via 0 hop(s): PATROL, soc 84%, route v1 wp 1, faults 0x0000, 0 alerts queued
+   5.1 min  CONTROL status boat 2 via 1 hop(s): PATROL, soc 84%, route v1 wp 1, faults 0x0000, 0 alerts queued
+   8.0 min  WORLD  oil slick appears at (80, 50), r 4 m
+  10.0 min  boat 2  [602880] mode PATROL -> AVOID (no depth echo (FW-7))
+  10.1 min  boat 2    stop: 0.42 m from 0.38 m/s, depth -1.00 m
+  10.1 min  CONTROL status boat 1 via 0 hop(s): PATROL, soc 84%, route v1 wp 3, faults 0x0000, 0 alerts queued
+  10.1 min  CONTROL status boat 2 via 1 hop(s): AVOID, soc 84%, route v1 wp 3, faults 0x0000, 0 alerts queued
+  10.2 min  boat 2    stop: 0.00 m from -0.03 m/s, depth 0.28 m
+  10.6 min  boat 2  [635180] mode AVOID -> PATROL (detour done)
+  10.6 min  boat 2  [638720] mode PATROL -> AVOID (no depth echo (FW-7))
+  10.7 min  boat 2    stop: 0.07 m from 0.12 m/s, depth -1.00 m
+  10.7 min  boat 2    stop: 0.00 m from -0.03 m/s, depth 0.30 m
+  11.2 min  boat 2  [669460] mode AVOID -> STUCK (repeated hazards)
+  11.3 min  boat 2  [678460] mode STUCK -> PATROL (unstuck)
+  11.3 min  boat 2  [678480] mode PATROL -> AVOID (sonar hazard at 0.92 m)
+  11.3 min  boat 2    stop: 0.00 m from -0.07 m/s, depth 0.45 m
+  11.7 min  boat 2  [704580] mode AVOID -> PATROL (detour done)
+  11.7 min  boat 1  [704600] mode PATROL -> AVOID (ultrasonic obstacle)
+  11.8 min  boat 1    stop: 0.18 m from 0.23 m/s, depth 0.60 m
+  12.2 min  boat 1  [731060] mode AVOID -> PATROL (detour done)
+  14.1 min  boat 1  [846000] ALERT #1 OIL SUSPECTED conf 50% at (73.0, 44.6)
+  14.1 min  boat 1  [846000] mode PATROL -> VERIFY (hold and verify)
+  14.1 min  CONTROL ALERT from boat 1 #1: OIL SUSPECTED 50% at 24.29045,53.30082 (local 83.5,49.5) ratio 0.11 edge 0 m confirmed_by 0
+  14.1 min  CONTROL asking boat 2 (169 m away) to confirm boat 1's alert #1
+  14.1 min  boat 1  [846476] alert #1 acknowledged
+  14.1 min  boat 2  [846722] mode PATROL -> GOTO (confirm neighbour's alert)
+  14.1 min  CONTROL boat 2 accepted command 1
+  15.1 min  CONTROL status boat 1 via 0 hop(s): VERIFY, soc 84%, route v1 wp 3, faults 0x0000, 0 alerts queued
+  15.1 min  CONTROL status boat 2 via 0 hop(s): GOTO, soc 84%, route v1 wp 3, faults 0x0000, 0 alerts queued
+  17.6 min  boat 1  [1056120] ALERT #2 OIL SUSPECTED conf 60% at (73.1, 44.9)
+  17.6 min  boat 1  [1056120] mode VERIFY -> PATROL (verify done, slick mapped)
+  17.6 min  CONTROL ALERT from boat 1 #2: OIL SUSPECTED 60% at 24.29045,53.30082 (local 83.6,49.8) ratio 0.51 edge 1 m confirmed_by 0
+  17.6 min  boat 1  [1057476] alert #2 acknowledged
+  19.4 min  boat 2  [1165020] mode GOTO -> VERIFY (hold and verify)
+  20.0 min  WORLD  boat 1 loses GNSS for 35 s
+  20.0 min  boat 1  [1200000] event 11 (0)
+  20.0 min  CONTROL event from boat 1: GNSS_LOST (0)
+  20.1 min  CONTROL status boat 1 via 0 hop(s): PATROL, soc 84%, route v1 wp 3, faults 0x0003, 0 alerts queued
+  20.1 min  CONTROL status boat 2 via 0 hop(s): VERIFY, soc 84%, route v1 wp 3, faults 0x0000, 0 alerts queued
+  25.0 min  CONTROL upload route v2 (4 waypoints, 1 park points) to boat 2
+  25.0 min  boat 2  [1500040] mode VERIFY -> PATROL (verify done, slick mapped)
+  25.0 min  boat 2  [1500207] route v2 upload started (4 wp)
+  25.0 min  CONTROL boat 2 confirmation for boat 1 alert #1: OIL SUSPECTED
+  25.0 min  CONTROL incident at boat 1 alert #1 upgraded to HIGH CONFIDENCE (two boats agree)
+  25.0 min  boat 2  [1501090] route v2 stored, activating at next waypoint
+  25.0 min  CONTROL boat 2 stored route v2, switches at its next waypoint
+  25.1 min  CONTROL status boat 1 via 0 hop(s): PATROL, soc 84%, route v1 wp 1, faults 0x0000, 0 alerts queued
+  25.1 min  CONTROL status boat 2 via 0 hop(s): PATROL, soc 84%, route v1 wp 3, faults 0x0000, 0 alerts queued
+  30.1 min  CONTROL status boat 1 via 0 hop(s): PATROL, soc 84%, route v1 wp 2, faults 0x0000, 0 alerts queued
+  30.1 min  CONTROL status boat 2 via 0 hop(s): PATROL, soc 84%, route v1 wp 3, faults 0x0000, 0 alerts queued
+  32.6 min  boat 1  [1954220] mode PATROL -> AVOID (ultrasonic obstacle)
+  32.6 min  boat 1    stop: 0.27 m from 0.28 m/s, depth 0.60 m
+  33.0 min  boat 1  [1980960] mode AVOID -> PATROL (detour done)
+  34.5 min  boat 1  [2072000] ALERT #3 OIL SUSPECTED conf 50% at (73.0, 43.9)
+  34.5 min  boat 1  [2072000] mode PATROL -> VERIFY (hold and verify)
+  34.5 min  CONTROL ALERT from boat 1 #3: OIL SUSPECTED 50% at 24.29044,53.30082 (local 83.5,48.9) ratio 0.11 edge 0 m confirmed_by 0
+  34.5 min  boat 1  [2072476] alert #3 acknowledged
+  34.6 min  boat 1  [2074000] ALERT #4 HIGH CONFIDENCE conf 90% at (72.1, 44.2)
+  34.6 min  CONTROL ALERT from boat 1 #4: HIGH CONFIDENCE 90% at 24.29044,53.30081 (local 82.7,49.2) ratio 0.11 edge 0 m confirmed_by 0
+  34.6 min  boat 1  [2074476] alert #4 acknowledged
+  35.0 min  WORLD  boat 2 knocked fully upside down for 25 s
+  35.0 min  boat 2  [2102040] mode PATROL -> CAPSIZED (inverted > 2 s)
+  35.0 min  boat 2  [2102040] event 1 (0)
+  35.0 min  CONTROL event from boat 2: CAPSIZED (0)
+  35.1 min  CONTROL status boat 1 via 0 hop(s): VERIFY, soc 84%, route v1 wp 3, faults 0x0000, 0 alerts queued
+  35.1 min  CONTROL status boat 2 via 0 hop(s): CAPSIZED, soc 84%, route v1 wp 3, faults 0x0000, 0 alerts queued
+  35.6 min  boat 2  [2135300] event 2 (6)
+  35.6 min  boat 2  [2135300] mode CAPSIZED -> PARKED (righted)
+  35.6 min  CONTROL event from boat 2: RIGHTED (6)
+  35.6 min  boat 2  [2136000] mode PARKED -> PATROL (patrol window open)
+  35.6 min  boat 2  [2136220] mode PATROL -> AVOID (ultrasonic obstacle)
+  35.6 min  boat 2    stop: 0.11 m from 0.12 m/s, depth 0.60 m
+  35.8 min  boat 2    stop: 0.02 m from 0.06 m/s, depth 0.60 m
+  35.9 min  boat 2  [2153180] mode AVOID -> STUCK (no free heading)
+  36.0 min  boat 2  [2162180] mode STUCK -> PATROL (unstuck)
+  36.1 min  boat 2  [2165660] mode PATROL -> AVOID (ultrasonic obstacle)
+  36.1 min  boat 2    stop: 0.20 m from 0.23 m/s, depth 0.60 m
+  36.5 min  boat 2  [2192080] mode AVOID -> PATROL (detour done)
+  40.0 min  WORLD  weed wraps boat 1's port intake
+  40.1 min  CONTROL status boat 1 via 0 hop(s): VERIFY, soc 84%, route v1 wp 3, faults 0x0000, 0 alerts queued
+  40.1 min  CONTROL status boat 2 via 0 hop(s): PATROL, soc 84%, route v1 wp 0, faults 0x0000, 0 alerts queued
+  40.2 min  boat 1  [2410000] event 3 (0)
+  40.2 min  CONTROL event from boat 1: CLOG_PURGE (0)
+  40.4 min  boat 1  [2425000] event 3 (0)
+  40.4 min  CONTROL event from boat 1: CLOG_PURGE (0)
+  40.5 min  boat 1  [2428140] ALERT #5 HIGH CONFIDENCE conf 90% at (79.2, 44.8)
+  40.5 min  boat 1  [2428140] mode VERIFY -> PATROL (verify done, slick mapped)
+  40.5 min  CONTROL ALERT from boat 1 #5: HIGH CONFIDENCE 90% at 24.29045,53.30088 (local 89.8,49.8) ratio 0.53 edge 2 m confirmed_by 0
+  40.5 min  boat 1  [2429476] alert #5 acknowledged
+  40.8 min  boat 1  [2447000] event 3 (0)
+  40.8 min  CONTROL event from boat 1: CLOG_PURGE (0)
+  41.0 min  boat 1  [2461000] event 4 (0)
+  41.0 min  boat 1  [2461000] mode PATROL -> RETURNING (thruster clogged, limping home)
+  41.0 min  CONTROL event from boat 1: CLOG_FAILED (0)
+  43.1 min  boat 2  [2588020] event 12 (2)
+  43.1 min  CONTROL boat 2 running route v2
+  43.1 min  CONTROL event from boat 2: ROUTE_ACTIVATED (2)
+  44.4 min  boat 2  [2662000] ALERT #2 ALGAE_BLOOM conf 70% at (31.6, 0.4)
+  44.4 min  CONTROL ALERT from boat 2 #2: ALGAE_BLOOM 70% at 24.29000,53.30219 (local 222.2,-0.2) ratio 1.79 edge 0 m confirmed_by 0
+  44.4 min  boat 2  [2663472] alert #2 acknowledged
+  45.1 min  CONTROL status boat 1 via 0 hop(s): RETURNING, soc 84%, route v1 wp 3, faults 0x0010, 0 alerts queued
+  45.1 min  CONTROL status boat 2 via 1 hop(s): PATROL, soc 84%, route v2 wp 1, faults 0x0000, 0 alerts queued
+  50.1 min  CONTROL status boat 1 via 0 hop(s): RETURNING, soc 84%, route v1 wp 3, faults 0x0010, 0 alerts queued
+  55.0 min  WORLD  boat 2's lid seal leaks
+  55.0 min  boat 2  [3300020] mode PATROL -> LEAK_SOS (leak probe)
+  55.0 min  boat 2  BEACON ARMED: position every 10 min on its own cell
+  55.0 min  CONTROL SOS 1/3 from boat 2: LEAK at 24.29054,53.30238
+  55.1 min  CONTROL status boat 1 via 0 hop(s): RETURNING, soc 84%, route v1 wp 3, faults 0x0010, 0 alerts queued
+  55.1 min  CONTROL status boat 2 via 1 hop(s): LEAK_SOS, soc 84%, route v2 wp 3, faults 0x0080, 0 alerts queued
+  55.2 min  CONTROL SOS 2/3 from boat 2: LEAK at 24.29054,53.30236
+  55.4 min  CONTROL SOS 3/3 from boat 2: LEAK at 24.29055,53.30235
+  60.1 min  CONTROL status boat 1 via 0 hop(s): RETURNING, soc 84%, route v1 wp 3, faults 0x0010, 0 alerts queued
+  60.1 min  CONTROL status boat 2 via 1 hop(s): LEAK_SOS, soc 84%, route v2 wp 3, faults 0x0080, 0 alerts queued
+  65.1 min  CONTROL status boat 1 via 0 hop(s): RETURNING, soc 84%, route v1 wp 3, faults 0x0010, 0 alerts queued
+  70.1 min  CONTROL status boat 1 via 0 hop(s): RETURNING, soc 84%, route v1 wp 3, faults 0x0010, 0 alerts queued
+  71.0 min  boat 1  [4257000] mode RETURNING -> PARKED (at park point)
+
+================ summary after 75 min ================
+boat 1: mode PARKED, distance 756 m, collisions 0, hazard stops 6, route v1, soc 84%, faults 0x0010, alerts still queued 0
+boat 2: mode LEAK_SOS, distance 860 m, collisions 0, hazard stops 9, route v2, soc 85%, faults 0x0080, alerts still queued 0
+control centre: 7 alerts, 1 confirmations, 3 SOS, 10 events; 196 radio frames on air

@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marawah Fleet manual</title>
+<meta name="claude:search" content="User manual for the Marawah Fleet control centre for MS-60 Qurm boats: getting started, the map, adding boats, sectors and patrol routes, planning by area, reading the loop-time and detection estimates, pod alarms, commands, the radio relay mesh and troubleshooting.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap">
+<link rel="stylesheet" href="style.css">
+<style>
+body{overflow:auto;display:block;height:auto}
+.wrap{display:grid;grid-template-columns:240px minmax(0,1fr);gap:40px;max-width:1120px;margin:0 auto;padding:28px 24px 80px}
+.toc{position:sticky;top:20px;align-self:start;font-size:14px}
+.toc a{display:block;color:var(--label2);padding:5px 10px;border-radius:8px}
+.toc a:hover{background:var(--fill2);color:var(--label);text-decoration:none}
+.toc .brand{margin:0 0 18px 6px}
+article{max-width:720px;font-size:16px;line-height:1.55}
+article h1{font:700 34px/1.12 var(--font-d);margin:4px 0 10px;letter-spacing:.005em}
+article .lede{font-size:19px;color:var(--label2);margin:0 0 30px}
+article h2{font:700 24px/1.2 var(--font-d);margin:48px 0 12px;scroll-margin-top:20px}
+article h3{font:600 18px/1.3 var(--font-d);margin:26px 0 8px}
+article p,article li{color:var(--label)}
+article ol,article ul{padding-left:22px}
+article li{margin:4px 0}
+.card{background:var(--cell);border-radius:14px;padding:16px 18px;margin:14px 0}
+.note{background:color-mix(in srgb,var(--orange) 12%,var(--cell));border-radius:14px;padding:14px 18px;margin:16px 0;font-size:15px}
+.tip{background:color-mix(in srgb,var(--blue) 10%,var(--cell));border-radius:14px;padding:14px 18px;margin:16px 0;font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:14px;background:var(--cell);border-radius:14px;overflow:hidden;margin:12px 0}
+th,td{text-align:left;padding:9px 12px;border-bottom:.5px solid var(--sep);vertical-align:top}
+th{font-weight:600;color:var(--label2);font-size:13px}
+tr:last-child td{border-bottom:0}
+code,kbd{font:13px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--fill);padding:1px 6px;border-radius:5px}
+.sev{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px}
+.sev.c{background:#ff3b30;color:#fff}.sev.w{background:color-mix(in srgb,var(--orange) 18%,transparent);color:var(--orange)}.sev.i{background:color-mix(in srgb,var(--blue) 14%,transparent);color:var(--blue)}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps li{counter-increment:s;position:relative;padding-left:38px;margin:12px 0}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;background:var(--blue);color:#fff;font-weight:600;font-size:14px;display:grid;place-items:center}
+@media(max-width:820px){.wrap{grid-template-columns:1fr}.toc{position:static}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="toc" aria-label="Contents">
+  <div class="brand"><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15c2 1.5 4 1.5 6 0s4-1.5 6 0 4 1.5 6 0"/><path d="M6 12l6-8 6 8z"/></svg></div><div><h1>Marawah Fleet</h1><span>Manual</span></div></div>
+  <a href="#overview">Overview</a><a href="#start">Getting started</a><a href="#the-map">The map</a><a href="#fleet">Fleet and boats</a><a href="#add">Adding a boat</a>
+  <a href="#patrols">Sectors and routes</a><a href="#area">Planning an area</a><a href="#numbers">Reading the estimates</a><a href="#alerts">Alerts and alarms</a>
+  <a href="#commands">Commands</a><a href="#radio">Radio and relay</a><a href="#water">Staying on water</a><a href="#settings">Settings</a><a href="#trouble">Troubleshooting</a>
+  <a href="./">← Back to the console</a>
+</nav>
+<article>
+<h1>Using the control centre</h1>
+<p class="lede">How to watch, steer and plan the MS-60 Qurm fleet in the Marawah reserve from one screen.</p>
+
+<h2 id="overview">Overview</h2>
+<p>Each MS-60 is a small solar boat that patrols one sector of mangrove creek at mid to high tide, looking for oil with its optical sensor. Boats report to a gateway buoy by LoRa radio. Boats that are too far from the buoy pass their messages through other boats. The control centre receives everything the gateway hears and shows it live. It also sends routes and commands back out.</p>
+<p>The screen has two parts. The <b>map</b> is on the left. The <b>panel</b> on the right has four tabs:</p>
+<ul>
+<li><b>Fleet</b>: every boat, its battery, mode and radio path. Tap a boat for details and commands.</li>
+<li><b>Patrols</b>: routes, sectors and the area planner.</li>
+<li><b>Alerts</b>: oil and algae sightings, SOS calls and every pod fault.</li>
+<li><b>Log</b>: everything that happened, plus settings.</li>
+</ul>
+<p>The pills along the top give the fleet at a glance: boats in contact, patrolling, relayed, open pod alarms, oil incidents, tide and wind. Tap the alarm or incident pill to jump to Alerts.</p>
+
+<h2 id="start">Getting started</h2>
+<div class="card">
+<h3 style="margin-top:0">Demo</h3>
+<p>Open the console link. With no server behind it, the real backend and a simulated fleet run inside your browser, which takes 10 to 30 seconds on the first load. The speed menu runs the simulation faster, and <b>Test event</b> lets you drop an oil patch or break a boat to see how the console reacts.</p>
+<h3>On your own computer, simulated fleet</h3>
+<p><code>cd ms60-control/backend</code>, <code>pip install -r requirements.txt</code>, <code>python app.py --sim</code>, then open <code>http://localhost:8060</code>.</p>
+<h3>With the real fleet</h3>
+<p>Plug the gateway bridge (a Heltec LoRa board running <code>gateway-bridge</code>) into the control-room PC and run <code>MS60_KEY=&lt;fleet key&gt; python app.py --serial /dev/ttyUSB0</code>. Set <code>MS60_TOKEN</code> as well if other people on the network can reach the console. Without the token they could send commands.</p>
+</div>
+
+<h2 id="the-map">The map</h2>
+<p>Use the switch at the top right to change the map style:</p>
+<ul>
+<li><b>Chart</b> (default): a clean nautical-style chart of water, land and mangrove, drawn from the satellite scene. It is the easiest to read.</li>
+<li><b>Satellite</b>: the Sentinel-2 scene from 25 January 2025, smoothed to remove sensor noise. You can turn on the green mangrove overlay under Layers.</li>
+<li><b>Live</b> (server only): high-resolution Esri imagery, used when the control room has internet. If the tiles fail to load, the map goes back to Satellite.</li>
+</ul>
+<p>The <b>Layers</b> menu turns these on and off: sectors, patrol routes, recent tracks, transit paths, radio links and the gateway's range. Boats are arrows that point the way they are heading. Between the 5-minute reports, the map moves each boat along its route at its last speed. A pulsing red ring means a critical alarm, and an orange ring means a warning.</p>
+
+<h2 id="fleet">Fleet and boats</h2>
+<p>Tap a boat in the list or on the map. The detail view shows:</p>
+<ul>
+<li>battery, speed, heading, depth, patrol minutes left today, GPS quality, route version and waypoint, queued alerts and dry-bay humidity</li>
+<li>charts of battery, speed and depth over the last 6 hours</li>
+<li>any active alarms for this boat</li>
+<li>commands, daily patrol time, recent commands and whether each one was answered</li>
+<li>boat settings: rename it, move it to another sector, or remove it from the fleet. To remove a boat, tap twice.</li>
+</ul>
+
+<h2 id="add">Adding a boat</h2>
+<ol class="steps">
+<li>On the Fleet tab, tap <b>Add Boat</b>.</li>
+<li>Give it a name. The console suggests the next free node id. Every boat needs a different id from 1 to 65534.</li>
+<li>Choose a sector, or leave it without one for now. If the sector already has a boat, that boat is left without a sector.</li>
+<li>Set the <b>park point</b>, where the boat waits and charges between tide windows. Pick deeper water or a tidal choke point. It must be on water, and the console refuses a point on land. If the sector already has a park point, that one is used.</li>
+<li>Leave <b>Plan and upload a route now</b> on to have a patrol loop planned along the sector's mangrove edge and sent straight away.</li>
+<li>On the boat itself, connect to its USB console, type <code>id 6</code> (or whatever id you chose), then reboot. The boat also needs the fleet's network key, the same one the gateway uses.</li>
+</ol>
+<div class="tip">Not sure how many boats an area needs? Use <a href="#area">Plan an area</a> first. It can add the boats for you.</div>
+
+<h2 id="patrols">Sectors and routes</h2>
+<p>Each boat patrols its own <b>sector</b>. Under <b>Patrols</b>:</p>
+<ul>
+<li><b>Patrol routes</b>: open a boat's route editor. <b>Plan and upload all</b> plans a fresh loop for every sector and sends them out. Each boat switches to its new loop at its next waypoint.</li>
+<li><b>Sectors</b>: change which boat covers which sector, edit a sector's shape and park point, or draw a new one.</li>
+<li><b>Split the reserve evenly</b>: divides the whole mangrove edge into equal, compact sectors. Preview it, apply it, then re-plan the routes.</li>
+</ul>
+<h3>The route editor</h3>
+<ul>
+<li><b>Suggest a path</b> plans a loop along the sector's mangrove edge. The loop stays on water and fits the daily patrol time with a 20% safety margin.</li>
+<li>Click the map to add a waypoint after the selected one. Drag a waypoint to move it.</li>
+<li><b>Optimise order</b> finds the shortest order over water. <b>Keep on water</b> moves stray waypoints off land and adds detours round the banks.</li>
+<li>Select a waypoint to set its flags. <i>Sensitive</i> limits speed to 0.15 m/s near roots. <i>Sense</i> makes the boat stop for a held reading. <i>Shelter</i> marks a parking spot out of the wind. <i>No reverse</i> marks a narrow leg.</li>
+<li>Legs that cross land are drawn in red.</li>
+<li>Under the stats you get <a href="#numbers">realistic estimates</a> for this path.</li>
+<li><b>Upload</b> sends the route over the radio in chunks of 6 waypoints. The boat checks the CRC and keeps its old route until the new one is complete. Missing chunks are resent every 20 seconds, up to 8 times.</li>
+</ul>
+
+<h2 id="area">Planning an area</h2>
+<ol class="steps">
+<li>On the Patrols tab, tap <b>Plan an area</b>.</li>
+<li>Click round the stretch you want watched. Drag a corner to move it, or click it to remove it.</li>
+<li>Tap <b>Suggest paths</b>. The console measures how much mangrove edge is inside the area. It works out how many pods are needed to pass each point twice a day, then gives two or three options around that number.</li>
+<li>Each option shows the chance a spill is seen within 24 hours, the typical wait until it is seen, the chance it is confirmed by a second pass, and the loop times. The paths for the selected option are drawn on the map in colour.</li>
+<li>Choose an option, name it, and tap <b>Create sectors</b>. Each path becomes a sector. The path's first point becomes the park point. Boats without a sector are assigned nearest first. If there are not enough, switch on <b>Add new boats for the rest</b>. Your existing sectors are kept.</li>
+</ol>
+
+<h2 id="numbers">Reading the estimates</h2>
+<div class="note"><b>These are model estimates, not measurements.</b> The dossier states that detection accuracy can only be proven on a prototype. The console shows the numbers so you can compare paths and fleet sizes, and it tells you which assumptions they rest on. Replace the assumptions with field results once trials have run.</div>
+<h3>Loop time and consistency</h3>
+<p>The console runs each path 300 times. Each run uses the dossier's speeds: 0.40 m/s cruising, 0.15 m/s on sensitive legs and 0.30 m/s in very shallow water. It adds random tidal current along each leg, stops at roots (20 to 60 s each, more often along the mangrove edge), occasional slowdowns from poor GPS, and any waits you set.</p>
+<ul>
+<li><b>Typical</b> is the median loop time.</li>
+<li>The bar shows the range that 8 loops in 10 fall into (10th to 90th percentile). The red dashed line is the daily patrol time.</li>
+<li><b>Consistency</b> is based on the spread: <i>very steady</i> under ±5%, <i>steady</i> under ±10%, <i>variable</i> under ±20%, and <i>unpredictable</i> above that.</li>
+</ul>
+<h3>Detection</h3>
+<p>Simulated spills appear at random times along the mangrove edge near the path. They start at a typical radius of 25 m and spread by 0.5 m a minute, up to 150 m. Boats patrol only in the two daily tide windows. A pass that comes within the slick sees it with an 85% chance. You get the share of spills seen within 2, 6 and 24 hours, the typical wait, and the share confirmed by a second pass. A second pass is what the firmware needs to raise an alert to <i>high confidence</i>.</p>
+<p>Most of the wait comes from the time between tide windows, not from the loop itself. More boats on shorter loops raise the confirmation rate the most.</p>
+<h3>Pods needed</h3>
+<p>There are two figures. <b>For 2 passes a day</b> divides the edge by how much one boat can sweep twice in its daily patrol time. The <b>dossier rule of thumb</b> is 2 to 3 boats per 1 to 2 km of creek.</p>
+<h3>Changing the assumptions</h3>
+<p>Open <b>Change the assumptions…</b> under the estimates to change the sensor hit rate, the strongest current, the typical slick size, the daily patrol time and the number of stops at roots. Then tap Recalculate. On a server, defaults for the whole site go in the <code>"model"</code> section of <code>sites/marawah.json</code>.</p>
+
+<h2 id="alerts">Alerts and alarms</h2>
+<p>The <b>Active</b> view lists, in order:</p>
+<ul>
+<li><b>SOS</b> calls</li>
+<li><b>Pod health</b>: every fault a boat can report, most serious first</li>
+<li><b>Oil and algae</b> incidents. Alerts within 30 m of each other are grouped into one incident.</li>
+</ul>
+<p><b>History</b> lists resolved alarms, closed incidents and cleared SOS calls.</p>
+<p>An alarm clears itself when the boat reports the fault has gone. <b>Acknowledge</b> only records that someone has seen it. For oil, the console sends the nearest other boat to confirm (FW-23). It travels over water and comes back to its route afterwards. You can also choose which boat to send.</p>
+<table>
+<thead><tr><th>Alarm</th><th>Level</th><th>What the boat does, and what to do</th></tr></thead>
+<tbody>
+<tr><td>SOS / leak / water in the dry bay</td><td><span class="sev c">Critical</span></td><td>Stops, sends SOS 3 times and arms its recovery beacon. Recover it.</td></tr>
+<tr><td>Capsized</td><td><span class="sev c">Critical</span></td><td>Motors off. Tries a self-righting kick at 20 s, then soft-restarts. The alarm clears when it is upright.</td></tr>
+<tr><td>Stuck</td><td><span class="sev c">Critical</span></td><td>Repeated hazards: it holds and calls. Check the spot, then send <i>Clear faults</i>.</td></tr>
+<tr><td>Thruster clogged / clog purge failed</td><td><span class="sev w">Warning</span></td><td>Purged 3 times, now limping home on one thruster along its route. Service the intake.</td></tr>
+<tr><td>Motor controller overheating</td><td><span class="sev w">Warning</span></td><td>Power is reduced. It stops if the temperature keeps rising.</td></tr>
+<tr><td>GPS lost</td><td><span class="sev w">Warning</span></td><td>Dead-reckons for up to 30 s, then stops.</td></tr>
+<tr><td>Poor GPS</td><td><span class="sev i">Notice</span></td><td>Slows to 0.15 m/s until GPS quality recovers.</td></tr>
+<tr><td>Forward, depth or ultrasonic sonar not working</td><td><span class="sev w">Warning</span></td><td>Runs slowly on its remaining sensors.</td></tr>
+<tr><td>Vent blocked / desiccant spent / dry bay humid (over 30%)</td><td><span class="sev w">Warning</span></td><td>Service the vent, or replace the desiccant.</td></tr>
+<tr><td>Optical window dirty</td><td><span class="sev w">Warning</span></td><td>Oil readings may drift. Clean the window.</td></tr>
+<tr><td>Battery under 30% / low battery / low-power mode</td><td><span class="sev w">Warning</span></td><td>Patrol minutes are cut. Below 25% it senses only, returns to park and charges.</td></tr>
+<tr><td>Battery too hot or cold to charge</td><td><span class="sev w">Warning</span></td><td>Charging is reduced or stopped.</td></tr>
+<tr><td>Boat can't hear the gateway / gone to rendezvous</td><td><span class="sev w">Warning</span></td><td>Stores alerts in flash. After 6 h it goes to the rendezvous point.</td></tr>
+<tr><td>Lost contact</td><td><span class="sev w">Warning</span></td><td>No report for 20 min (set <code>offline_after_s</code> in the site file). Alerts wait in the boat's flash. Check the relay path and the boat's battery.</td></tr>
+<tr><td>Route upload failed</td><td><span class="sev w">Warning</span></td><td>Chunks are still missing after 8 tries. Usually a weak link. The boat keeps its old route.</td></tr>
+<tr><td>No answer to a command</td><td><span class="sev i">Notice</span></td><td>No acknowledgement within 3 min. The boat may be out of reach. Send it again if it still matters.</td></tr>
+</tbody></table>
+<p>On a server, alerts are also published as JSON in the dossier's format at <code>/api/alerts.json</code>. Start with <code>--webhook URL</code> to push each alert to the EAD portal or another dashboard.</p>
+
+<h2 id="commands">Commands</h2>
+<table><thead><tr><th>Command</th><th>Effect</th></tr></thead><tbody>
+<tr><td>Hold</td><td>Stop where it is and hold position.</td></tr>
+<tr><td>Resume</td><td>Carry on with the patrol.</td></tr>
+<tr><td>Return to park</td><td>Go back along its route to the park point.</td></tr>
+<tr><td>Patrol now</td><td>Start patrolling even outside a tide window.</td></tr>
+<tr><td>Report now</td><td>Send a status report straight away.</td></tr>
+<tr><td>Clear faults</td><td>Clear latched faults, for example after you have freed a stuck boat.</td></tr>
+<tr><td>Purge thrusters</td><td>Run the thruster purge cycle.</td></tr>
+<tr><td>Check a spot…</td><td>Pick a point on the map. The boat goes there over water, takes a reading, and returns to its route.</td></tr>
+<tr><td>Daily patrol time</td><td>Fixed minutes a day. 0 lets the boat decide from its battery.</td></tr>
+</tbody></table>
+<p>Commands queue at the gateway, because the 868 MHz band allows 1% airtime. The boat's answer appears under <i>Recent commands</i>.</p>
+
+<h2 id="radio">Radio and relay</h2>
+<p>Every frame is encrypted (AES-128) and signed (CMAC) with the fleet key. A boat out of the gateway's reach sends through other boats, up to 4 hops. On the map, blue dashed lines are direct links and orange dashed lines are relayed links. The <b>planning range</b> under Patrols sets how far the console assumes the gateway can hear. Set it from your site survey. If no path exists, a boat stores its alerts and sends them when it gets back in reach.</p>
+
+<h2 id="water">Staying on water</h2>
+<p>Boats never take a straight line across land. The rule is enforced in three places:</p>
+<ul>
+<li><b>Planning</b>: suggested paths are routed over a 20 m water map made from the satellite scene. Uploaded routes are checked, and any leg over land is rerouted first.</li>
+<li><b>Trips off the route</b>: when a boat is sent to check a spot or confirm oil, the console sends it a list of water-only via points. It follows them out, then retraces them back.</li>
+<li><b>On the boat</b>: when returning to park, the firmware follows its own route back instead of heading straight home.</li>
+</ul>
+<p>Transit paths are drawn as white dotted lines. The water map comes from one January scene. Before you rely on a very narrow creek, check it at low water.</p>
+
+<h2 id="settings">Settings</h2>
+<ul>
+<li><b>Wind broadcast</b> (Log tab): boats use the gateway's wind reading to choose shelter spots. Set it by hand until the buoy has a weather station.</li>
+<li><b>Access token</b> (Log tab): needed when the server is started with <code>MS60_TOKEN</code>.</li>
+<li>Light and dark appearance follow your system setting.</li>
+</ul>
+
+<h2 id="trouble">Troubleshooting</h2>
+<table><thead><tr><th>Problem</th><th>What to check</th></tr></thead><tbody>
+<tr><td>A boat shows “Silent”</td><td>Look at its last relay path. Is a relay boat parked or flat? Is it outside the planning range? Try <i>Report now</i>.</td></tr>
+<tr><td>Upload stuck at “sending”</td><td>The duty-cycle budget may be used up. Uploads wait for airtime. Check <i>Gateway radio</i> on the Fleet tab.</td></tr>
+<tr><td>“The park point is on land”</td><td>Pick a point further out on open water. The water map has 20 m cells.</td></tr>
+<tr><td>“No usable water edge in this area”</td><td>The area you drew holds no shoreline or creek. Draw it over mangrove edge.</td></tr>
+<tr><td>A new boat never reports</td><td>Check that the boat's console id matches the node id, that it has the fleet key, and that it was rebooted after the change.</td></tr>
+<tr><td>“This server needs an access token”</td><td>Enter it under Log › Access token.</td></tr>
+<tr><td>The demo is slow to start</td><td>The first load fetches Python for the browser (about 30 MB). Later loads are cached.</td></tr>
+</tbody></table>
+<p class="small" style="margin-top:40px">Map data: contains modified Copernicus Sentinel-2 data (25 Jan 2025). Tide times in the demo are a placeholder model. Use official tide tables for operations.</p>
+</article>
+</div>
+</body>
+</html>

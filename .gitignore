@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+# Firmware builds
+firmware/build/
+firmware/.pio/
+control-centre/gateway-bridge/.pio/
+# Unzipped CAD (commit only the .zip; raw STEP is over GitHub's 100 MB limit)
+cad/*.step
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

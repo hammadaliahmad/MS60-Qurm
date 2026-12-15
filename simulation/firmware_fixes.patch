@@ -1,0 +1,185 @@
+diff -ruN a/src/core/boat.cpp b/src/core/boat.cpp
+--- a/src/core/boat.cpp	2026-12-14 20:33:33.717031861 +0000
++++ b/src/core/boat.cpp	2026-12-14 20:33:33.719771869 +0000
+@@ -107,7 +107,7 @@
+     oil_.tick(now, imu_.roll_deg, imu_.pitch_deg);
+     int dir = speedModel_.speed() > 0.02f ? 1 : (speedModel_.speed() < -0.02f ? -1 : 0);
+     if (mode_ != BoatMode::LowPower)
+-        pings_.tick(now, dir, pitchLP_, nav_.position(), headingEst_.heading(), &grid_);
++        pings_.tick(now, dir, pitchLP_, imu_.pitch_deg, nav_.position(), headingEst_.heading(), &grid_);
+     mesh_.tick(now);
+ 
+     if (now - lastCtrl_ >= cfg::CONTROL_PERIOD_MS) {
+@@ -189,6 +189,19 @@
+             runPatrol(now, &hdg, &spd);
+             break;
+         case BoatMode::Verify:
++            // Hold and verify after an own detection starts with a real stop:
++            // brake, instead of coasting off a small slick. (A neighbour's
++            // confirmation (FW-23) keeps the original slow-in arrival.)
++            if (verPh_ == VerPh::Hold && !verBraked_ && !goToVerify_) {
++                float v = speedModel_.speed();
++                if (v > 0.2f && now - verStart_ < 1200) {   // release early: the estimate lags the hull
++                    prop_.brake(now, true);
++                    prop_.tick(now, dt);
++                    return;
++                }
++                verBraked_ = true;
++                prop_.stop();
++            }
+             runVerify(now, &hdg, &spd);
+             break;
+         case BoatMode::Avoid:
+@@ -475,6 +488,7 @@
+     verLeg_ = 0;
+     verHits_ = 0;
+     verBest_ = OilStatus::Clean;
++    verBraked_ = false;
+     for (float& e : verEdge_) e = 0;
+     setMode(BoatMode::Verify, "hold and verify");
+ }
+@@ -492,7 +506,11 @@
+                 verPh_ = VerPh::LegOut;
+                 verLeg_ = 0;
+                 verStart_ = now;
++                return;
+             }
++            // Hold station over the detection point against wind and current.
++            if (verBraked_ && !goToVerify_ && norm(nav_.position() - verCentre_) > 0.5f)
++                runGoTo(verCentre_, cfg::SLOW_SPEED_MS, 0.3f, hdg, spd);
+             return;
+         }
+         case VerPh::LegOut: {
+@@ -649,6 +667,11 @@
+     if (prop_.takeClogFailEvent(&sd)) {
+         sendEvent(EventCode::ClogFailed, uint16_t(sd));
+         if (mode_ == BoatMode::Patrol) setMode(BoatMode::Returning, "thruster clogged, limping home");
++        else limpHomePending_ = true;  // e.g. mid hazard stop: go home once back on patrol
++    }
++    if (limpHomePending_ && (mode_ == BoatMode::Patrol || mode_ == BoatMode::GoTo)) {
++        limpHomePending_ = false;
++        setMode(BoatMode::Returning, "thruster clogged, limping home");
+     }
+ 
+     // ---- stuck detection while under way (GNSS + IMU)
+diff -ruN a/src/core/boat.h b/src/core/boat.h
+--- a/src/core/boat.h	2026-12-14 20:33:33.710167757 +0000
++++ b/src/core/boat.h	2026-12-14 20:33:33.713875668 +0000
+@@ -155,6 +155,8 @@
+ 
+     // capsize
+     bool wasCapsized_ = false;
++    bool verBraked_ = false;        // verify hold: initial stop done
++    bool limpHomePending_ = false;  // clog failed outside PATROL: go home when back on patrol
+ 
+     // one-shot service flags already reported
+     uint16_t reported_ = 0;
+diff -ruN a/src/core/sensing.cpp b/src/core/sensing.cpp
+--- a/src/core/sensing.cpp	2026-12-14 20:33:33.705300407 +0000
++++ b/src/core/sensing.cpp	2026-12-14 20:33:33.707887731 +0000
+@@ -164,7 +164,7 @@
+     if (b_->startUltrasonic(i)) { active_ = Active::Ultra; activeIdx_ = i; startedMs_ = now; }
+ }
+ 
+-void PingScheduler::finishFls(const PingResult& r, float pitch, Vec2 pos, float hdg, ObstacleGrid* g, uint32_t now) {
++void PingScheduler::finishFls(const PingResult& r, float pitch, float pitchNow, Vec2 pos, float hdg, ObstacleGrid* g, uint32_t now) {
+     if (r.timed_out) {
+         if (++s_.flsTimeouts >= 5) s_.flsValid = false;
+         return;
+@@ -174,6 +174,14 @@
+     // Mask the bed and surface returns using the depth sonar (FW-6).
+     float D = s_.waterDepthM > 0 ? s_.waterDepthM : 0.30f;
+     FlsGate gate = flsGate(D, pitch);
++    // The surface and bed returns follow the instantaneous pitch, not the
++    // trim: limit the usable range to where they could be with the current
++    // pitch (0.5 deg margin for IMU lag), so a wave lifting the bow does not
++    // turn the surface return into a hazard, nor a wave dipping it the bed.
++    FlsGate surfNow = flsGate(D, fmaxf(pitch, pitchNow) + 0.5f);
++    FlsGate bedNow = flsGate(D, fminf(pitch, pitchNow) - 0.5f);
++    float bedM = fminf(gate.bedRangeM, bedNow.bedRangeM);
++    float usable = fminf(gate.usableM, 0.85f * fminf(surfNow.surfRangeM, bedNow.bedRangeM));
+     float nearest = -1;
+     for (uint8_t k = 0; k < r.n; k++) {
+         float rr = r.echoes[k].range_m;
+@@ -181,11 +189,15 @@
+         // The surface return is smeared by waves and trim: mask a band round it.
+         if (rr > 0.8f * gate.surfRangeM && rr < 1.3f * gate.surfRangeM) continue;
+         // Beyond the usable gate the return is the bed or the surface.
+-        if (rr >= gate.usableM || rr >= gate.bedRangeM - cfg::BED_MASK_MARGIN_M) break;
++        if (rr >= usable || rr >= bedM - cfg::BED_MASK_MARGIN_M) break;
+         nearest = rr;
+         break;
+     }
+     s_.nearestEchoM = nearest;
++    // Until the first depth ping the gate above uses a guessed 0.30 m, and in
++    // shallower water the bed return would pass as an obstacle: do not count
++    // hits (or mark the grid) before the depth is known.
++    if (!s_.depthSeen) { s_.hazardHits = 0; s_.lastHitRangeM = -1; return; }
+     if (nearest > 0) {
+         if (g) g->mark(pos + fromBearing(hdg, nearest + 0.30f), now);  // sonar is 0.30 m ahead of CG
+         // Two confirming pings at a consistent range = hazard.
+@@ -198,6 +210,7 @@
+     } else {
+         s_.hazardHits = 0;
+         s_.lastHitRangeM = -1;
++        s_.hazardRangeM = -1;  // echo gone: do not keep a stale hazard latched
+     }
+ }
+ 
+@@ -208,6 +221,7 @@
+     }
+     s_.depthTimeouts = 0;
+     s_.depthValid = true;
++    s_.depthSeen = true;
+     if (r.n == 0) {  // FW-7: no echo is unsafe
+         s_.depthNoEcho = true;
+         s_.waterDepthM = -1;
+@@ -235,7 +249,7 @@
+     s_.ultraValid = bad < 3;
+ }
+ 
+-void PingScheduler::tick(uint32_t now, int dir, float pitch, Vec2 pos, float hdg, ObstacleGrid* g) {
++void PingScheduler::tick(uint32_t now, int dir, float pitch, float pitchNow, Vec2 pos, float hdg, ObstacleGrid* g) {
+     if (active_ != Active::None) {
+         PingResult r;
+         switch (active_) {
+@@ -247,7 +261,7 @@
+         if (!r.done && now - startedMs_ >= cfg::PING_TIMEOUT_MS) { r.done = true; r.timed_out = true; }
+         if (!r.done) return;
+         switch (active_) {
+-            case Active::Fls:   finishFls(r, pitch, pos, hdg, g, now); break;
++            case Active::Fls:   finishFls(r, pitch, pitchNow, pos, hdg, g, now); break;
+             case Active::Depth: finishDepth(r); break;
+             case Active::Ultra: finishUltra(activeIdx_, r, pos, hdg, g, now); break;
+             default: break;
+diff -ruN a/src/core/sensing.h b/src/core/sensing.h
+--- a/src/core/sensing.h	2026-12-14 20:33:33.481875654 +0000
++++ b/src/core/sensing.h	2026-12-14 20:33:33.701875667 +0000
+@@ -58,6 +58,7 @@
+     bool     flsValid = true;
+     // depth sonar
+     float    waterDepthM = -1;     // < 0 unknown
++    bool     depthSeen = false;    // a depth ping has completed since boot
+     bool     depthNoEcho = false;  // FW-7
+     uint32_t lastDepthMs = 0;
+     uint8_t  depthTimeouts = 0;
+@@ -75,7 +76,9 @@
+     void begin(Board* b);
+     // travelDir: +1 forward, -1 reverse, 0 stopped. pos/heading place hits in
+     // the obstacle grid.
+-    void tick(uint32_t now, int travelDir, float pitchDeg, Vec2 pos, float headingDeg,
++    // pitchDeg: wave-averaged trim (bed geometry); pitchNowDeg: latest IMU pitch
++    // (surface and bed returns, which move with every wave).
++    void tick(uint32_t now, int travelDir, float pitchDeg, float pitchNowDeg, Vec2 pos, float headingDeg,
+               ObstacleGrid* grid);
+     const SonarState& state() const { return s_; }
+     void clearHazard() { s_.hazardRangeM = -1; s_.hazardHits = 0; }
+@@ -86,7 +89,7 @@
+ private:
+     enum class Active : uint8_t { None, Fls, Depth, Ultra };
+     void startNext(uint32_t now, int travelDir);
+-    void finishFls(const PingResult& r, float pitchDeg, Vec2 pos, float hdg, ObstacleGrid* g, uint32_t now);
++    void finishFls(const PingResult& r, float pitchDeg, float pitchNowDeg, Vec2 pos, float hdg, ObstacleGrid* g, uint32_t now);
+     void finishDepth(const PingResult& r);
+     void finishUltra(uint8_t i, const PingResult& r, Vec2 pos, float hdg, ObstacleGrid* g, uint32_t now);
+ 

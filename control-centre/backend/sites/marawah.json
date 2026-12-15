@@ -1,0 +1,209 @@
+{
+ "site": "Marawah Marine Biosphere Reserve",
+ "network_id": 1,
+ "network_key": "303132333435363738393a3b3c3d3e3f",
+ "gateway": {
+  "name": "Gateway buoy",
+  "lat": 24.2789,
+  "lon": 53.2801
+ },
+ "radio_range_m": 6000,
+ "duty_cycle": 0.01,
+ "patrol_budget_min": 120,
+ "auto_verify": true,
+ "map": {
+  "grid": "data/marawah_grid.npz",
+  "basemap": "basemap.jpg",
+  "bounds": [
+   53.14,
+   24.235,
+   53.4,
+   24.345
+  ],
+  "source": "Copernicus Sentinel-2 L2A, 25 Jan 2025 (tile 39QYG)"
+ },
+ "sectors": [
+  {
+   "id": "west-islet",
+   "name": "West islet",
+   "polygon": [
+    [
+     24.3049,
+     53.1841
+    ],
+    [
+     24.3049,
+     53.2241
+    ],
+    [
+     24.2789,
+     53.2241
+    ],
+    [
+     24.2789,
+     53.1841
+    ]
+   ],
+   "boat": 1,
+   "park": [
+    24.2829,
+    53.2171
+   ]
+  },
+  {
+   "id": "south-bay",
+   "name": "South bay",
+   "polygon": [
+    [
+     24.2949,
+     53.2241
+    ],
+    [
+     24.2949,
+     53.2721
+    ],
+    [
+     24.2649,
+     53.2721
+    ],
+    [
+     24.2649,
+     53.2241
+    ]
+   ],
+   "boat": 2,
+   "park": [
+    24.2707,
+    53.2683
+   ]
+  },
+  {
+   "id": "central-creeks",
+   "name": "Central creeks",
+   "polygon": [
+    [
+     24.3009,
+     53.2941
+    ],
+    [
+     24.3009,
+     53.3241
+    ],
+    [
+     24.2749,
+     53.3241
+    ],
+    [
+     24.2749,
+     53.2941
+    ]
+   ],
+   "boat": 3,
+   "park": [
+    24.2791,
+    53.3137
+   ]
+  },
+  {
+   "id": "north-shore",
+   "name": "North shore",
+   "polygon": [
+    [
+     24.3209,
+     53.3001
+    ],
+    [
+     24.3209,
+     53.3401
+    ],
+    [
+     24.3019,
+     53.3401
+    ],
+    [
+     24.3019,
+     53.3001
+    ]
+   ],
+   "boat": 4,
+   "park": [
+    24.3167,
+    53.3279
+   ]
+  },
+  {
+   "id": "east-point",
+   "name": "East point",
+   "polygon": [
+    [
+     24.3019,
+     53.3261
+    ],
+    [
+     24.3089,
+     53.3541
+    ],
+    [
+     24.2589,
+     53.3541
+    ],
+    [
+     24.2589,
+     53.3201
+    ]
+   ],
+   "boat": 5,
+   "park": [
+    24.3029,
+    53.3489
+   ]
+  }
+ ],
+ "boats": [
+  {
+   "id": 1,
+   "name": "Qurm 01",
+   "sector": "west-islet",
+   "park": [
+    24.2829,
+    53.2171
+   ]
+  },
+  {
+   "id": 2,
+   "name": "Qurm 02",
+   "sector": "south-bay",
+   "park": [
+    24.2707,
+    53.2683
+   ]
+  },
+  {
+   "id": 3,
+   "name": "Qurm 03",
+   "sector": "central-creeks",
+   "park": [
+    24.2791,
+    53.3137
+   ]
+  },
+  {
+   "id": 4,
+   "name": "Qurm 04",
+   "sector": "north-shore",
+   "park": [
+    24.3167,
+    53.3279
+   ]
+  },
+  {
+   "id": 5,
+   "name": "Qurm 05",
+   "sector": "east-point",
+   "park": [
+    24.3029,
+    53.3489
+   ]
+  }
+ ]
+}

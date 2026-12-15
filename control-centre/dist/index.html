@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MS-60 fleet control</title>
+<meta name="claude:search" content="A fleet control centre for small autonomous oil-watch boats patrolling mangrove creeks. Operators watch every boat live on a clean chart or satellite map, add boats to the fleet, see pod-failure alarms and oil incidents, send commands, plan patrol routes with realistic loop-time and detection estimates, and get suggested paths for any area they select. Styled like a native Apple app: system font, grouped lists, translucent toolbars.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="top">
+  <div class="brand">
+    <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15c2 1.5 4 1.5 6 0s4-1.5 6 0 4 1.5 6 0"/><path d="M6 12l6-8 6 8z"/></svg></div>
+    <div><h1>Marawah Fleet</h1><span id="site-sub">MS-60 Qurm</span></div>
+  </div>
+  <div id="kpis" class="kpis"></div>
+  <div id="simbar" class="simbar" hidden>
+    <select id="warp" aria-label="Simulation speed">
+      <option value="0">Paused</option><option value="1">1×</option><option value="10">10×</option>
+      <option value="30">30×</option><option value="60">60×</option><option value="120">120×</option>
+    </select>
+    <select id="scenario" aria-label="Simulator test events">
+      <option value="">Test event…</option>
+      <option value="oil">Oil patch on a route</option><option value="algae">Algae patch on a route</option>
+      <option value="capsize">Capsize selected boat</option><option value="leak">Leak on selected boat</option>
+      <option value="clog">Clogged intake on selected boat</option><option value="stuck">Selected boat gets stuck</option>
+      <option value="low_battery">Low battery on selected boat</option>
+    </select>
+  </div>
+  <div class="clockbox"><span id="clock">--:--</span><span id="clock-sub">Gulf time</span></div>
+  <div class="tbtns"><a class="ibtn" href="manual.html" id="helpbtn">Manual</a></div>
+</header>
+
+<div id="sosbar" class="sosbar" hidden></div>
+
+<main id="main">
+  <section id="mapwrap">
+    <div id="map" aria-label="Live map"></div>
+    <div class="mapctl">
+      <div class="seg" id="basemap" role="radiogroup" aria-label="Map style">
+        <button data-base="chart" class="on">Chart</button><button data-base="sat">Satellite</button><button data-base="live" hidden>Live</button>
+      </div>
+      <details class="glass layers" id="layerbox">
+        <summary class="ibtn" style="background:none;width:100%;justify-content:space-between">Layers <span aria-hidden="true">▾</span></summary>
+        <div id="layerlist"></div>
+      </details>
+    </div>
+    <div id="legend" class="legend glass"></div>
+    <div id="pickhint" class="pickhint" hidden><span></span><button type="button" id="pickcancel">Cancel</button></div>
+  </section>
+
+  <aside id="panel">
+    <div class="tabbar">
+      <nav id="tabs" class="seg" role="tablist">
+        <button role="tab" data-tab="fleet" class="on">Fleet</button>
+        <button role="tab" data-tab="routes">Patrols</button>
+        <button role="tab" data-tab="alerts">Alerts <b id="alert-count"></b></button>
+        <button role="tab" data-tab="log">Log</button>
+      </nav>
+    </div>
+    <div id="view"></div>
+  </aside>
+</main>
+
+<div id="sheet" hidden></div>
+
+<div id="boot" class="boot">
+  <div class="bootcard">
+    <div class="logo"><svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15c2 1.5 4 1.5 6 0s4-1.5 6 0 4 1.5 6 0"/><path d="M6 12l6-8 6 8z"/></svg></div>
+    <h2>Marawah Fleet</h2>
+    <p id="boot-msg" class="small">Connecting…</p>
+    <div class="bar"><i id="boot-bar"></i></div>
+    <p class="small" id="boot-note"></p>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="vendor/leaflet.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
