@@ -16,8 +16,8 @@
 ![Control](https://img.shields.io/badge/control-Python%20%C2%B7%20FastAPI-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![Radio](https://img.shields.io/badge/radio-LoRa%20868%20MHz-8A2BE2?style=for-the-badge)
 
-[**▶ Try the 3D water simulation**](simulation/index.html) &nbsp;·&nbsp;
-[**🗺 Fleet control demo**](control-centre/dist/index.html) &nbsp;·&nbsp;
+[**▶ Try the 3D water simulation**](https://hammadaliahmad.github.io/ms60-qurm/simulation/) &nbsp;·&nbsp;
+[**🗺 Fleet control demo**](https://hammadaliahmad.github.io/ms60-qurm/control-centre/dist/) &nbsp;·&nbsp;
 [**📘 Spec dossier**](docs/specification/MS-60-specification-dossier.pdf) &nbsp;·&nbsp;
 [**🎬 Exploded view**](media/exploded-view/ms60_exploded_view_1080p.mp4)
 
