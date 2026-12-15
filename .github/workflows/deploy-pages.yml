@@ -27,9 +27,10 @@ jobs:
         uses: actions/configure-pages@v5
       - name: Stage site at requested URL paths
         run: |
-          mkdir -p site/control-centre site/simulation
+          mkdir -p site/control-centre site/simulation site/Presentation
           cp -R control-centre/dist site/control-centre/
           cp -R simulation/. site/simulation/
+          cp Presentation/MS60-Qurm-pitch.html site/Presentation/
           touch site/.nojekyll
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
