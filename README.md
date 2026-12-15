@@ -238,7 +238,7 @@ python analysis/engineering_numbers.py
 
 ## 🤝 Team
 
-Made by **Team Arcturus** for the Tatweer Community Track hackathon.
+Made by **Team Arcturus** for the Tatweer Environment Track hackathon.
 
 <sub>License: to be decided. Until a license is added, all rights are reserved by the authors.</sub>
 
