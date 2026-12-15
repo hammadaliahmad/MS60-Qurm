@@ -18,7 +18,7 @@
 
 [**▶ Try the 3D water simulation**](https://hammadaliahmad.github.io/MS60-Qurm/simulation/) &nbsp;·&nbsp;
 [**🗺 Fleet control demo**](https://hammadaliahmad.github.io/MS60-Qurm/control-centre/dist/) &nbsp;·&nbsp;
-[**📘 Spec dossier**](docs/specification/MS-60-specification-dossier.pdf) &nbsp;·&nbsp;
+[**📘 Full Project Brief**](docs/MS-60 Qurm - Full Project Brief- Edition 1.0.pdf/) &nbsp;·&nbsp;
 [**🎬 Exploded view**](media/exploded-view/ms60_exploded_view_1080p.mp4)
 
 </div>
